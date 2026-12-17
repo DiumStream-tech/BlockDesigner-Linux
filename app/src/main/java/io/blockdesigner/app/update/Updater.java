@@ -233,6 +233,13 @@ public final class Updater {
                 .redirectErrorStream(true).start();
         String errors = new String(extract.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         if (extract.waitFor() != 0) throw new IOException("Could not extract the Linux update archive: " + errors.strip());
+
+        // A valid update must contain the jpackage app image and its Linux launcher.
+        // An empty or unrelated tar.gz can be syntactically valid, so tar's exit code alone is not enough.
+        Path launcher = root.resolve("BlockDesigner/bin/BlockDesigner");
+        if (!Files.isRegularFile(launcher)) {
+            throw new IOException("The Linux update archive does not contain BlockDesigner/bin/BlockDesigner.");
+        }
     }
 
     public static void launchInstaller(Mode mode, Path downloaded) throws IOException {
