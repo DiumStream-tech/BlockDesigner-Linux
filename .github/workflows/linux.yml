@@ -1,0 +1,36 @@
+name: Linux build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0 libgl1 libgl1-mesa-dri libasound2t64 libxtst6 libxrender1 libxext6 libxi6 dpkg-dev fakeroot
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: Run tests
+        run: ./gradlew test
+      - name: Build Linux portable archive
+        run: ./gradlew :app:linuxPortable
+      - name: Build Debian package
+        run: ./gradlew :app:linuxDeb
+      - name: Upload Linux packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: BlockDesigner-linux
+          path: |
+            dist/*.tar.gz
+            dist/*.deb

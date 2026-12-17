@@ -10,7 +10,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.control.TextArea;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
@@ -34,9 +33,6 @@ final class UpdateDialog extends Dialog<Void> {
 
     private Thread worker;
 
-    /** A newer version for a per-user AppData install: updating also moves it to Program Files (the .msi). */
-    private final boolean move;
-
     /**
      * @param readyToQuit asked before quitting (e.g. to save the project); false cancels the install
      * @param quit        closes BlockDesigner once the installer is waiting for it
@@ -51,7 +47,6 @@ final class UpdateDialog extends Dialog<Void> {
         var dp = getDialogPane();
         Dialogs.style(dp, dark);
 
-        this.move = Updater.offersMove(release);
         Label title = new Label("BlockDesigner " + release.version() + " is available",
                 new FontIcon(Feather.DOWNLOAD_CLOUD));
         title.getStyleClass().add("export-title");
@@ -59,12 +54,8 @@ final class UpdateDialog extends Dialog<Void> {
         Updater.Mode mode = Updater.mode();
         Updater.Asset asset = release.assetFor(mode);
         Label sub = new Label("You have " + Updater.currentVersion() + ". " + switch (mode) {
-            case INSTALLED -> move
-                    ? "BlockDesigner now installs for all users in C:\\Program Files. It will close, install there (Windows asks for admin) "
-                    + "and open again; the old copy in AppData is removed and your settings are kept."
-                    : "BlockDesigner will close, install the update and open again.";
-            case PORTABLE -> "BlockDesigner will close, replace this folder's files (your data folder is kept) and open again.";
-            case DEV -> "This copy isn't an installed build, so it can't update itself.";
+            case PORTABLE -> "BlockDesigner will close, replace its application folder and restart. Your Linux user settings are kept.";
+            case DEV -> "This copy was not started from a writable portable installation, so it can only open the download page.";
         });
         sub.getStyleClass().add("plugin-meta");
         sub.setWrapText(true);
@@ -94,8 +85,7 @@ final class UpdateDialog extends Dialog<Void> {
         boolean canInstall = asset != null;
         dp.getButtonTypes().setAll(canInstall ? INSTALL : PAGE, SKIP, LATER);
         if (mode != Updater.Mode.DEV && asset == null)
-            status.setText("This release has no " + (mode == Updater.Mode.PORTABLE ? "portable zip" : "setup .exe")
-                    + " to install from; download it from the release page.");
+            status.setText("This release has no Linux archive for " + Updater.linuxArch() + "; open the release page to download manually.");
 
         ((Button) dp.lookupButton(SKIP)).setOnAction(e -> skip.accept(release.version()));
         if (canInstall) ((Button) dp.lookupButton(LATER)).setOnAction(e -> later.run());
@@ -123,13 +113,13 @@ final class UpdateDialog extends Dialog<Void> {
                     if (mode == Updater.Mode.PORTABLE) {
                         Platform.runLater(() -> {
                             bar.setProgress(ProgressBar.INDETERMINATE_PROGRESS);
-                            status.setText("Unpacking…");
+                            status.setText("Extracting Linux update…");
                         });
                         ready = dir.resolve("unpacked");
-                        Updater.unzip(file, ready);
+                        Updater.unpackTarGz(file, ready);
                         Files.deleteIfExists(file);
-                        if (!Files.isRegularFile(ready.resolve("BlockDesigner/BlockDesigner.exe")))
-                            throw new java.io.IOException("The portable zip doesn't hold BlockDesigner/BlockDesigner.exe.");
+                        if (!Files.isRegularFile(ready.resolve("BlockDesigner/bin/BlockDesigner")))
+                            throw new java.io.IOException("The Linux archive does not contain BlockDesigner/bin/BlockDesigner.");
                     }
                     Updater.launchInstaller(mode, ready);
                     Platform.runLater(() -> {

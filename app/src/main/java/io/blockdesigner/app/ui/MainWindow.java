@@ -126,7 +126,7 @@ public final class MainWindow {
         ws.darkProperty().addListener((o, a, b) -> applyTheme());
         ws.themeProperty().addListener((o, a, b) -> applyTheme());
         ws.themeModeProperty().addListener((o, a, b) -> resolveDark());
-        // "Match Windows" follows a change of the Windows app mode the next time the window gets focus.
+        // System mode follows the desktop appearance preference when the window gets focus.
         stage.focusedProperty().addListener((o, a, focused) -> {
             if (focused) resolveDark();
         });
@@ -304,8 +304,7 @@ public final class MainWindow {
     }
 
     /**
-     * Closes BlockDesigner and opens it again (an installed or portable copy starts its own exe); from the IDE it just
-     * says to restart by hand.
+     * Closes BlockDesigner and opens its Linux app-image launcher; from the IDE it asks for a manual restart.
      */
     private void restartApp() {
         java.nio.file.Path root = Updater.appRoot();
@@ -315,7 +314,7 @@ public final class MainWindow {
         }
         ws.settings().save();
         try {
-            new ProcessBuilder(root.resolve("BlockDesigner.exe").toString()).start();
+            new ProcessBuilder(Updater.appLauncher().toString()).start();
         } catch (java.io.IOException e) {
             error("Couldn't restart", e.getMessage());
             return;
@@ -848,14 +847,6 @@ public final class MainWindow {
         scheduleUpdateChecks();
         if (ws.settings().autoUpdatePlugins) updatePlugins(false, null);
         installDefaultPlugins();
-        // 0.4.7 moved the install to Program Files: remove the old per-user copy in AppData (settings are kept).
-        Thread.ofVirtual().name("tidy-old-install").start(() -> {
-            var old = Updater.leftoverPerUserInstalls();
-            if (old.isEmpty()) return;
-            int n = Updater.removeLeftovers(old);
-            if (n > 0) javafx.application.Platform.runLater(() ->
-                    ws.statusProperty().set("Removed the old copy of BlockDesigner from AppData · your settings are kept"));
-        });
     }
 
     /** Tells the user once about a plugin that is part of BlockDesigner now, whose jar loadAll just set aside. */
@@ -881,8 +872,7 @@ public final class MainWindow {
             try {
                 var release = updater.latest();
                 if (!manual && release.version().equals(offeredUpdate)) return;
-                // Only when there's a newer version. A per-user AppData copy then updates with the .msi, which is
-                // also its move to Program Files (the update window says so).
+                // Only offer the update when the fork has a newer published version.
                 boolean newer = Updater.compareVersions(release.version(), Updater.currentVersion()) > 0;
                 Platform.runLater(() -> {
                     if (newer && (manual || !release.version().equals(ws.settings().skippedVersion))) {
@@ -1042,6 +1032,7 @@ public final class MainWindow {
     /** The downloaded update waiting for the app to close, and the mode it was fetched for; null if none. */
     private volatile java.nio.file.Path readyUpdate;
     private volatile Updater.Mode readyUpdateMode;
+    private volatile boolean updateHandoffStarted;
 
     /** Re-checks every few hours while the app runs, when Settings still has automatic update checks on. */
     private void scheduleUpdateChecks() {
@@ -1077,7 +1068,8 @@ public final class MainWindow {
     /** Hands a downloaded update to the installer; it waits for this process to exit. Run as the window closes. */
     private void installReadyUpdate() {
         var ready = readyUpdate;
-        if (ready == null) return;
+        if (ready == null || updateHandoffStarted) return;
+        updateHandoffStarted = true;
         try {
             Updater.launchInstaller(readyUpdateMode, ready);
         } catch (java.io.IOException e) {
@@ -1090,6 +1082,7 @@ public final class MainWindow {
         new UpdateDialog(stage, ws.darkProperty().get(), updater, release, this::readyToQuitForUpdate,
                 () -> {
                     shutdown();
+                    installReadyUpdate();
                     Platform.exit();
                 },
                 version -> {
@@ -1133,7 +1126,7 @@ public final class MainWindow {
     private void bringToFront() {
         if (stage.isIconified()) stage.setIconified(false);
         if (!stage.isShowing()) return;
-        // Windows only lets the foreground app take the focus; flipping always-on-top raises the window anyway.
+        // Raise the window using the platform-neutral always-on-top transition.
         stage.setAlwaysOnTop(true);
         stage.toFront();
         stage.requestFocus();
@@ -1160,7 +1153,7 @@ public final class MainWindow {
         ws.statusProperty().set("New project");
     }
 
-    /** Sets dark/light from the theme mode (Dark, Light, or Windows' app mode). */
+    /** Sets dark/light from the theme mode (Dark, Light, or the desktop app mode). */
     private void resolveDark() {
         ws.darkProperty().set(AppTheme.isDark(AppTheme.mode(ws.themeModeProperty().get())));
     }

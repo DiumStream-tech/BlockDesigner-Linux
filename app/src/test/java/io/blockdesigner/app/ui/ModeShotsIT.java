@@ -27,7 +27,7 @@ class ModeShotsIT {
     void modes() throws Exception {
         Assumptions.assumeTrue("1".equals(System.getenv("MODE_SHOTS")), "set MODE_SHOTS=1 to render mode shots");
         Path data = Files.createTempDirectory("bd-mode-shots");
-        Path real = Path.of(System.getenv("APPDATA"), "BlockDesigner", "settings.json");
+        Path real = Path.of(System.getProperty("user.home"), ".config", "BlockDesigner", "settings.json");
         if (Files.isRegularFile(real)) Files.copy(real, data.resolve("settings.json"));
         // Plugin jars to show their tabs: MODE_SHOTS_PLUGINS lists jar paths separated by ';'.
         String jars = System.getenv("MODE_SHOTS_PLUGINS");

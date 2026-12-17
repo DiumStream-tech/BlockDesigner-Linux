@@ -2,7 +2,7 @@
 
 ## My plugin doesn't appear in the Plugins window
 
-- The jar must be **directly** in the plugins folder (`%APPDATA%\BlockDesigner\plugins`, or `data\plugins` for the
+- The jar must be **directly** in the plugins folder (`$XDG_CONFIG_HOME/BlockDesigner/plugins` (default `~/.config/BlockDesigner/plugins`)
   portable build), not in a subfolder, and end in `.jar`. Press **Reload** after copying.
 - If it appears at the bottom as a **broken jar**, the reason is shown: no `blockdesigner-plugin.json` at the jar's
   root (check `src/main/resources`), invalid JSON, an `id` with characters other than `a-z 0-9 _ . -` (upper case

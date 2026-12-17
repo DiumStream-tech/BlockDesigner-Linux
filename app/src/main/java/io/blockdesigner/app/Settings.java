@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-/** User preferences persisted as JSON under {@code %APPDATA%/BlockDesigner}. Public fields keep Jackson simple. */
+/** User preferences persisted under the platform configuration directory. Public fields keep Jackson simple. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class Settings {
     private static final ObjectMapper JSON = new ObjectMapper().enable(SerializationFeature.INDENT_OUTPUT);
@@ -24,7 +24,7 @@ public final class Settings {
     public boolean darkTheme = true;
     /** Colour theme (an AppTheme name: CLAUDE, BLUE, GREEN, RED, ORANGE, ZEN). */
     public String theme = "CLAUDE";
-    /** DARK, LIGHT or SYSTEM (follow Windows); null in settings saved before themes, where darkTheme decides. */
+    /** DARK, LIGHT or SYSTEM (follow the desktop); null in settings saved before themes, where darkTheme decides. */
     public String themeMode = "DARK";
     /** Show the start screen (recent projects, new, jar, download sites) when the app opens. */
     public boolean showStartScreen = true;
@@ -174,14 +174,16 @@ public final class Settings {
     }
 
     /**
-     * Where settings live: {@code %APPDATA%/BlockDesigner}, or the folder named by {@code -Dblockdesigner.dataDir}
-     * (the portable build points it next to its exe so it leaves nothing behind on the PC).
+     * Where settings live: {@code $XDG_CONFIG_HOME/BlockDesigner}, defaulting to
+     * {@code ~/.config/BlockDesigner}. {@code -Dblockdesigner.dataDir} takes precedence for explicit overrides.
      */
     public static Path dir() {
         String override = System.getProperty("blockdesigner.dataDir");
         if (override != null && !override.isBlank()) return Path.of(override).toAbsolutePath().normalize();
-        String appData = System.getenv("APPDATA");
-        return Path.of(appData != null ? appData : System.getProperty("user.home"), "BlockDesigner");
+        String xdg = System.getenv("XDG_CONFIG_HOME");
+        Path configHome = xdg != null && !xdg.isBlank() && Path.of(xdg).isAbsolute()
+                ? Path.of(xdg) : Path.of(System.getProperty("user.home"), ".config");
+        return configHome.resolve("BlockDesigner");
     }
 
     /** Where automatic backups (one per version change) are kept. */

@@ -13,7 +13,7 @@ A plugin has four places to keep things, depending on what the data belongs to.
 ## The data folder
 
 `ctx.dataFolder()` returns `<plugins folder>\<plugin id>` (for an installed BlockDesigner
-`%APPDATA%\BlockDesigner\plugins\<id>`, for the portable build `data\plugins\<id>`), creating it on first call. If it
+`$XDG_CONFIG_HOME/BlockDesigner/plugins/<id>` (default `~/.config/BlockDesigner/plugins/<id>`), creating it on first call. If it
 can't be created, "Can't create data folder: …" is logged and the path is still returned. The folder belongs to your
 plugin; write whatever you need there. Only `*.jar` files directly in the plugins folder are scanned, so your
 subfolder is never mistaken for a plugin.

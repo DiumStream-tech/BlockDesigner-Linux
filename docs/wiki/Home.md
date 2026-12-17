@@ -1,6 +1,6 @@
 # BlockDesigner user guide
 
-BlockDesigner is a Windows editor for Minecraft builds. These pages show how to use it.
+This is the user and plugin-developer guide for the unofficial Linux fork of BlockDesigner.
 
 **Start here**
 - [Getting started](Getting-Started): install, first launch, settings and updates.
@@ -18,21 +18,21 @@ BlockDesigner is a Windows editor for Minecraft builds. These pages show how to 
 
 **Plugins and help**
 - [Using plugins](Using-Plugins)
-- [User FAQ](User-FAQ)
+- [Troubleshooting and FAQ](Troubleshooting-And-FAQ)
 
 ---
 
 # BlockDesigner plugin developer wiki
 
-BlockDesigner is a Windows editor for Minecraft builds. A **plugin** is a `.jar` that BlockDesigner loads at startup
+BlockDesigner is a Linux desktop editor for Minecraft builds. A **plugin** is a `.jar` that BlockDesigner loads at startup
 and that adds features to it: schematic formats, exporters and importers, menu actions, BlockEdit commands, tools,
 transforms with a live preview, panels, objects in the scene and settings. This wiki is for people writing plugins.
 
 It sits beside the existing plugin documents in the repository and links to them rather than repeating them:
 
-- [PLUGINS.md](https://github.com/doolecg/BlockDesigner/blob/main/PLUGINS.md): the guide, with a worked example for every extension point.
-- [docs/plugin-api-reference.md](https://github.com/doolecg/BlockDesigner/blob/main/docs/plugin-api-reference.md): every type in the API with its members.
-- [docs/plugin-api-v2.md](https://github.com/doolecg/BlockDesigner/blob/main/docs/plugin-api-v2.md): the design record for API 2.
+- [PLUGINS.md](https://github.com/DiumStream-tech/BlockDesigner-Linux/blob/main/PLUGINS.md): the guide, with a worked example for every extension point.
+- [docs/plugin-api-reference.md](https://github.com/DiumStream-tech/BlockDesigner-Linux/blob/main/docs/plugin-api-reference.md): every type in the API with its members.
+- [docs/plugin-api-v2.md](https://github.com/DiumStream-tech/BlockDesigner-Linux/blob/main/docs/plugin-api-v2.md): the design record for API 2.
 
 Where those and this wiki disagree, the code wins: `plugin-api/src/main/java/io/blockdesigner/plugin` (the API) and
 `app/src/main/java/io/blockdesigner/app/plugins` (the loader and updater).
@@ -71,11 +71,11 @@ Each lives in its own repository and is a good reference for the features it use
 | [Pixel Art Generator](https://github.com/doolecg/BlockDesigner-PixelArtGenerator) | 5 | a large panel, a placing tool, an importer |
 
 Reference Planes, once a plugin here too, is built into BlockDesigner now as its reference images; its code
-([`app/.../refplanes`](https://github.com/doolecg/BlockDesigner/tree/main/app/src/main/java/io/blockdesigner/app/refplanes))
+([`app/.../refplanes`](https://github.com/DiumStream-tech/BlockDesigner-Linux/tree/main/app/src/main/java/io/blockdesigner/app/refplanes))
 still uses the scene object interfaces, so it remains a scene object example. BlockDesigner no longer loads a plugin with
 the id `reference-planes`.
 
-The two example plugins in the main repository, [`examples/hello-plugin`](https://github.com/doolecg/BlockDesigner/tree/main/examples/hello-plugin)
-(API 1) and [`examples/palette-tools`](https://github.com/doolecg/BlockDesigner/tree/main/examples/palette-tools)
+The two example plugins in the main repository, [`examples/hello-plugin`](https://github.com/DiumStream-tech/BlockDesigner-Linux/tree/main/examples/hello-plugin)
+(API 1) and [`examples/palette-tools`](https://github.com/DiumStream-tech/BlockDesigner-Linux/tree/main/examples/palette-tools)
 (API 2), are built inside BlockDesigner's own build because its tests load them. Start a real plugin from the
 template on [Setting up a plugin project](Setting-Up-A-Plugin-Project) instead.

@@ -1,4 +1,9 @@
-val lwjglNatives = "natives-windows"
+val arch = System.getProperty("os.arch").lowercase()
+val lwjglNatives = when {
+    arch.contains("aarch64") || arch.contains("arm64") -> "natives-linux-arm64"
+    arch.contains("x86_64") || arch.contains("amd64") -> "natives-linux"
+    else -> throw GradleException("Unsupported Linux architecture: ${System.getProperty("os.arch")}")
+}
 
 dependencies {
     api(project(":assets"))

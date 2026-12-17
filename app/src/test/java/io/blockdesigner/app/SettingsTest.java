@@ -77,7 +77,7 @@ class SettingsTest {
         assertThat(java.nio.file.Files.exists(dir.resolve("backup.json.tmp"))).isFalse();
 
         Settings live = new Settings();
-        live.gameJar = "C:/mc.jar";
+        live.gameJar = "/home/test/.minecraft/versions/1.21/1.21.jar";
         live.copyFrom(Settings.readFrom(backup));
         assertThat(live.theme).isEqualTo("RED");
         assertThat(live.hotbar).containsExactly("minecraft:stone");
@@ -91,14 +91,14 @@ class SettingsTest {
     @Test
     void resetKeepsMinecraftAndRecentFiles() {
         Settings s = new Settings();
-        s.gameJar = "C:/mc.jar";
-        s.recentFiles.add("C:/castle.bdproj");
+        s.gameJar = "/home/test/.minecraft/versions/1.21/1.21.jar";
+        s.recentFiles.add("/home/test/Projects/castle.bdproj");
         s.theme = "RED";
         s.keybinds.put("SHUFFLE", "F8|");
         s.hotbar.add("minecraft:stone");
         s.resetToDefaults();
-        assertThat(s.gameJar).isEqualTo("C:/mc.jar");
-        assertThat(s.recentFiles).containsExactly("C:/castle.bdproj");
+        assertThat(s.gameJar).isEqualTo("/home/test/.minecraft/versions/1.21/1.21.jar");
+        assertThat(s.recentFiles).containsExactly("/home/test/Projects/castle.bdproj");
         assertThat(s.theme).isEqualTo(new Settings().theme);
         assertThat(s.keybinds).isEmpty();
         assertThat(s.hotbar).isEmpty();

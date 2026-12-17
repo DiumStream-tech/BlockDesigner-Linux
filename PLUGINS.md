@@ -181,14 +181,13 @@ public final class PaletteToolsPlugin implements BlockDesignerPlugin {
 
 BlockDesigner loads every `.jar` in its plugins folder at startup:
 
-- installed version: `%APPDATA%\BlockDesigner\plugins`
-- portable build: `data\plugins` next to `BlockDesigner.exe`
+- Linux installations: `$XDG_CONFIG_HOME/BlockDesigner/plugins` (default: `~/.config/BlockDesigner/plugins`).
 
 Open **Plugins (puzzle icon) › Manage plugins…** (also in Settings › General). From there you can:
 
 - **Install…** a jar: BlockDesigner reads its manifest, asks for confirmation (plugins run with full access to the computer), copies it into the plugins folder, replacing an older copy of the same plugin id, and enables it.
 - **Open folder** to copy jars in by hand, then **Reload** to rescan the folder. Reload is also the quickest way to test a rebuilt jar.
-- Switch each plugin **on or off** with its check box (remembered between runs), or **uninstall** it (deletes the jar; if Windows still has it locked, delete it after a restart).
+- Switch each plugin **on or off** with its check box (remembered between runs), or **uninstall** it (deletes the jar; if the running process still holds it, retry after a restart).
 - See each plugin's state (*on* with what it registered, *off*, *failed to start*, *needs a newer BlockDesigner*), its error if it failed, and its **log**: your `ctx.log(...)` lines and any exceptions your callbacks threw.
 
 ## API 1 extension points
@@ -752,7 +751,7 @@ textures when it is done, and missing files are skipped. The BlockCompanion Plug
 game uses:
 
 ```java
-ctx.useResourcePacks(List.of(Path.of("C:/Users/me/AppData/Roaming/.minecraft/resourcepacks/Faithful.zip")));
+ctx.useResourcePacks(List.of(Path.of("~/.minecraft/resourcepacks/Faithful.zip")));
 ```
 
 A plugin that should also load on older BlockDesigners can call it by reflection and declare a lower `api`:

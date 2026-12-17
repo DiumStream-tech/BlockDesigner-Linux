@@ -2,41 +2,45 @@
   <img src="docs/images/logo.png" alt="BlockDesigner logo" width="128" height="128">
 </p>
 
-<h1 align="center">BlockDesigner</h1>
+<h1 align="center">BlockDesigner Linux</h1>
 
 <p align="center">
-  A Windows editor for Minecraft builds: design in a Minecraft-style 3D view, arrange schematics as layers,<br>
-  and export Litematica, WorldEdit and Create / structure files or a worldgen data pack.
+  Unofficial Linux fork and port of the BlockDesigner Minecraft structure editor.
 </p>
 
 <p align="center">
-  <a href="https://github.com/doolecg/BlockDesigner/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/doolecg/BlockDesigner?label=release"></a>
-  <a href="https://github.com/doolecg/BlockDesigner/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/doolecg/BlockDesigner/total"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/doolecg/BlockDesigner"></a>
-  <img alt="Platform: Windows" src="https://img.shields.io/badge/platform-Windows-0078D6">
+  <a href="https://github.com/DiumStream-tech/BlockDesigner-Linux/releases"><img alt="Linux releases" src="https://img.shields.io/github/v/release/DiumStream-tech/BlockDesigner-Linux?label=Linux%20release"></a>
+  <a href="https://github.com/DiumStream-tech/BlockDesigner-Linux/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/DiumStream-tech/BlockDesigner-Linux/total"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/DiumStream-tech/BlockDesigner-Linux"></a>
+  <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-1793D1">
 </p>
 
 ---
 
-BlockDesigner is a desktop app for planning Minecraft structures outside the game. You build block by block with the controls you know from creative mode (flight, a hotbar, place / break / pick block), use shapes, symmetry, sculpting brushes and BlockEdit commands, and keep every imported or new schematic as its own layer. The textures and models come from your own Minecraft install (modded instances too), and nothing from Minecraft is shipped with the app.
+> **Unofficial fork — Linux port in progress:** This repository is an independent Linux port based on the original [BlockDesigner project by doolecg](https://github.com/doolecg/BlockDesigner). It is not an official project or release, and it is not affiliated with, sponsored by, or endorsed by the original author. Linux-specific changes and releases are maintained separately here: [DiumStream-tech/BlockDesigner-Linux](https://github.com/DiumStream-tech/BlockDesigner-Linux).
 
-**Contents:** [Download](#download-and-install) · [Features](#features) · [Controls](#controls-and-keybinds) · [Plugins](#plugins) · [Building from source](#building-from-source) · [Project layout](#project-layout)
+BlockDesigner is a desktop application for designing Minecraft structures outside the game. Build block by block in a Minecraft-style 3D view, arrange schematics as layers, use shapes, symmetry, sculpting brushes and BlockEdit commands, then export Litematica, WorldEdit, Create / structure files or world-generation data packs.
+
+**Contents:** [Download](#download-and-install) · [Features](#features) · [Controls](#controls-and-keybinds) · [Plugins](#plugins) · [Building from source](#building-from-source) · [Project layout](#project-layout) · [Linux release guide](docs/RELEASING-LINUX.md) · [Fork information](FORK_INFO.md)
+
+## Port status
+
+This fork currently targets Linux desktop distributions. It is an unofficial port maintained separately from the original project; compatibility and packaging are being validated on Linux. No release has been published in this fork yet. Until the first matching Linux release is uploaded, the updater has no downloadable package to install. No release has been published in this fork yet. Until the first matching Linux release is uploaded, the updater has no downloadable package to install. No release has been published in this fork yet. Until the first matching Linux release is uploaded, the updater has no downloadable package to install.
 
 ## Download and install
 
-Get the latest version from the [releases page](https://github.com/doolecg/BlockDesigner/releases/latest). There are two downloads:
+Download Linux builds from the [BlockDesigner-Linux releases page](https://github.com/DiumStream-tech/BlockDesigner-Linux/releases).
 
-| File | Use it if… |
+| Package | Installation |
 |---|---|
-| **The installer (`.msi`)** | You want a normal install. It installs to `C:\Program Files\BlockDesigner`, adds Start menu and desktop shortcuts, and makes `.bdproj` projects open in BlockDesigner. Installing a newer version upgrades in place. |
-| **The portable zip** (`BlockDesigner-<version>-portable.zip`) | You don't want to install anything. Unzip it anywhere and run `BlockDesigner.exe`. Settings are kept in a `data` folder next to the exe. |
+| **Debian / Ubuntu (`.deb`)** | Install with your package manager. The package adds an application-menu entry and registers `.bdproj` files. Updates for package-manager installations should be installed through the package manager. |
+| **Portable (`.tar.gz`)** | Extract the archive and run `BlockDesigner/bin/BlockDesigner`. The archive contains its own Java runtime. Keep the extracted folder in a location where your user has write permission to enable in-app updates. |
 
-Both include their own Java runtime, so there is nothing else to install.
+Settings, plugins and cache data are stored under `$XDG_CONFIG_HOME/BlockDesigner`, or `~/.config/BlockDesigner` when `XDG_CONFIG_HOME` is not set. They are kept separately from the portable application directory, so replacing the app during an update does not remove them.
 
-- **Settings** (theme, keybinds, recent files, plugins) live in `%APPDATA%\BlockDesigner` for the installed version, never in the install folder, so they survive updates and reinstalls. Each new version copies them into `%APPDATA%\BlockDesigner\backups` the first time it starts. Settings › General › Your settings can save a backup to a file, load one (for example on another PC) or reset everything to the defaults.
-- **Updates:** when it opens, BlockDesigner checks GitHub for a newer release and shows its notes. **Install and restart** downloads it, checks it against the release's checksum and installs it. You can skip a version, or turn the check off under **Settings › General › Updates**.
-- **Windows Smart App Control / SmartScreen:** releases aren't code-signed yet. On PCs with Smart App Control switched on, Windows may block BlockDesigner from starting, even after a successful install or update, and SmartScreen may warn about it.
-- **First launch:** pick the Minecraft version whose textures and models to use. You can also pick a modded instance (Prism, CurseForge, Modrinth or the official launcher) so modded blocks, such as Create's, render too.
+**Automatic updates:** the app checks the latest published release in this fork, `DiumStream-tech/BlockDesigner-Linux`. For a writable portable installation, it downloads the matching Linux `tar.gz`, verifies the file size and SHA-256 digest when GitHub provides one, validates archive paths and internal symlinks, replaces the application directory after the app closes, and restarts. Package-manager installations are intentionally not replaced by the in-app updater. Releases must include `BlockDesigner-<version>-linux-x64.tar.gz` or `BlockDesigner-<version>-linux-arm64.tar.gz` for the relevant architecture. In-app updates become available after a matching newer release has been published.
+
+**First launch:** select the Minecraft version whose textures and models to use. You can also select a modded instance from Prism Launcher, CurseForge, Modrinth or the official launcher to load modded blocks and resource packs.
 
 ## Features
 
@@ -102,7 +106,7 @@ is built in now.
 ### Camera, look and feel
 
 - Orbit and pan like Blender, a view cube, perspective or orthographic, numpad views, and creative flight with momentum.
-- **Themes:** Claude, Blue, Green, Red, Orange and Zen, each dark or light or following Windows. A theme colours every window and the 3D view's sky and grid.
+- **Themes:** Claude, Blue, Green, Red, Orange and Zen, each dark or light or following the system. A theme colours every window and the 3D view's sky and grid.
 - **Keybinds:** every keyboard shortcut can be changed in **Settings › Keybinds** (Ctrl+,), with a second key per action and clash warnings. Key hints in the corner show the keys for what you're doing (Shift+F1).
 - Place, break and paint sounds, break particles and quiet UI sounds, each of which can be turned off in the viewport settings (N).
 - **Undo and redo** cover every action.
@@ -312,46 +316,26 @@ To write one, see **[PLUGINS.md](PLUGINS.md)** (guide), [docs/plugin-api-referen
 
 ## Building from source
 
-Requires JDK 25+ (the build uses a Java 26 toolchain; `gradle.properties` points Gradle at a local Temurin 26, so change `org.gradle.java.home` to your own JDK).
+Requires Linux and JDK 26. The Gradle wrapper downloads the required Gradle distribution and dependencies on first use.
 
+```bash
+chmod +x ./gradlew build.sh
+./build.sh                 # portable Linux tar.gz
+./build.sh appimage        # self-contained app image directory
+./build.sh deb             # Debian package
+./build.sh test            # test suite
+./build.sh all             # tests, portable archive and Debian package
 ```
-./gradlew :app:run
-```
 
-### Windows builds
+The Linux build selects the native LWJGL libraries for the build architecture automatically. On Debian / Ubuntu, the runtime needs GTK 3, OpenGL and ALSA (for example `libgtk-3-0`, `libgl1`, and `libasound2` or `libasound2t64`).
 
-- `./gradlew :app:portable` builds `dist/BlockDesigner/BlockDesigner.exe` and `dist/BlockDesigner-<version>-portable.zip`. The Java runtime is bundled, and settings are kept in a `data` folder next to the exe.
-- `./gradlew :app:installer` builds `dist/BlockDesigner-<version>.msi`, which installs to `C:\Program Files\BlockDesigner` with Start menu and desktop shortcuts, and makes `.bdproj` saves show the BlockDesigner icon and open in the app. It needs the WiX Toolset: unzip the [WiX 3.14 binaries](https://github.com/wixtoolset/wix3/releases) into `tools/wix3`, or have WiX on PATH.
-- The version is `version` in the root `build.gradle.kts`. The icon is described by `packaging/icon.py` and the official plugins' logos by `packaging/plugin_logos.py`; the `voxel-icons` skill draws them (`python <skill>/scripts/draw.py packaging/icon.py`, needs Pillow). Rerun it after changing a design.
+## Tests
 
-### Code signing
-
-Windows Smart App Control blocks unsigned programs it doesn't recognise, and SmartScreen warns about them. Every release is a new, unknown file, so releases should be signed. When a certificate is set up, `:app:portable` and `:app:installer` sign:
-
-- `BlockDesigner.exe`;
-- the installer;
-- the native DLLs that JavaFX, LWJGL and JNA unpack from their jars at runtime (they ship unsigned).
-
-The Java runtime's own DLLs are already signed by Eclipse and Microsoft. Without a certificate, the build warns and leaves everything unsigned.
-
-1. Run `./gradlew :app:fetchSigntool` once. It downloads `signtool.exe` from Microsoft's SDK build tools on nuget.org into `tools/signtool`, which is git-ignored. An installed Windows SDK works too.
-2. Put the signtool options in `~/.gradle/gradle.properties` as `blockdesigner.sign.args`, or in the `BLOCKDESIGNER_SIGN_ARGS` environment variable. Never put them in the repo. The value is everything between `signtool sign` and the file names:
-   - A certificate in the Windows store, such as a USB token or Certum SimplySign: `/sha1 <thumbprint> /fd SHA256 /tr http://time.certum.pl /td SHA256`
-   - A `.pfx` file: `/f C:\certs\blockdesigner.pfx /p <password> /fd SHA256 /tr http://timestamp.digicert.com /td SHA256`
-   - Azure Trusted Signing: `/fd SHA256 /tr http://timestamp.acs.microsoft.com /td SHA256 /dlib <path>\Azure.CodeSigning.Dlib.dll /dmdf <path>\metadata.json`
-
-   In `gradle.properties`, write a backslash as `\\` or use forward slashes (`C:/certs/blockdesigner.pfx`). A path with spaces goes in double quotes.
-3. For releases, add `-Pblockdesigner.sign.required=true`. The build then fails instead of quietly shipping unsigned files.
-
-A self-signed certificate signs fine but doesn't satisfy Smart App Control or SmartScreen. The certificate has to come from a code-signing authority that Windows trusts.
-
-### Tests
-
-```
+```bash
 ./gradlew test
 ```
 
-The integration tests in `assets` and `render` use your local Minecraft install and `testdata/` when they exist, and are skipped otherwise. With `UI_SNAPSHOTS=1`, the `*UiSnapshotsIT` tests render the app's windows and panels to PNGs in `app/build/ui-snapshots` (the screenshots in this README come from there).
+The integration tests in `assets` and `render` use a local Minecraft installation and `testdata/` when they exist, and are skipped otherwise. With `UI_SNAPSHOTS=1`, the `*UiSnapshotsIT` tests render the app's windows and panels to PNG files in `app/build/ui-snapshots`.
 
 ## Project layout
 
@@ -365,11 +349,15 @@ The integration tests in `assets` and `render` use your local Minecraft install 
 | `app` | JavaFX UI (AtlantaFX theme), reference images (`refplanes`), plugin manager, updater |
 | `examples/hello-plugin` | Sample plugin for API 1, also used by the tests |
 | `examples/palette-tools` | Sample plugin for API 2 (transforms, panel, tool, importer, exporter), also used by the tests |
-| `packaging` | Icon and plugin logo designs (`icon.py`, `plugin_logos.py`) and Windows packaging resources |
+| `packaging` | Linux application icon and plugin logo designs (`icon.py`, `plugin_logos.py`) |
 
 ## License
 
 [MIT](LICENSE)
+
+## Unofficial fork notice
+
+This is an unofficial Linux port of the original BlockDesigner repository. The original project and its author remain credited in the fork notice above. This fork is currently focused on Linux and is not an official release of the original project.
 
 ## Disclaimer
 

@@ -488,7 +488,7 @@ class UiSnapshotsIT {
         {
             String notes = Files.readString(Path.of("../RELEASE_NOTES.md")).split("\n---\n", 2)[0];
             var rel = new io.blockdesigner.app.update.Updater.Release("9.9.9", "BlockDesigner 9.9.9", notes,
-                    java.net.URI.create("https://github.com/doolecg/BlockDesigner/releases"), null, null);
+                    java.net.URI.create("https://github.com/DiumStream-tech/BlockDesigner-Linux/releases"), null);
             UpdateDialog ud = new UpdateDialog(null, dark, null, rel, () -> false, () -> {
             }, v -> {
             }, () -> {

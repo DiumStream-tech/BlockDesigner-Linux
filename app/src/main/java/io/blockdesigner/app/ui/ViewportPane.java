@@ -1401,7 +1401,7 @@ public final class ViewportPane extends StackPane {
             e.consume();
             return;
         }
-        // Windows reports Shift+wheel as horizontal scrolling.
+        // Some desktop environments report Shift+wheel as horizontal scrolling.
         double delta = e.getDeltaY() != 0 ? e.getDeltaY() : e.getDeltaX();
         // Alt+wheel moves layers, so scrolling closes the shape wheel rather than competing with that.
         if (altAlone || shapeRadial.isOpen()) cancelShapeRadial();

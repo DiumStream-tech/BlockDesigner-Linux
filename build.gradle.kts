@@ -35,14 +35,22 @@ tasks.register("runDev") {
 }
 
 // Main Run: exports the code committed on main to build/main-run and runs the app from that copy.
-val exportMain = tasks.register<Exec>("exportMain") {
+val exportMain = tasks.register("exportMain") {
     group = "application"
+    description = "Exports the code committed on main to build/main-run."
     val out = layout.buildDirectory.dir("main-run").get().asFile
-    doFirst {
+    doLast {
         delete(out)
         out.mkdirs()
+        val archive = layout.buildDirectory.file("main-run.tar").get().asFile
+        val git = ProcessBuilder("git", "archive", "--format=tar", "main")
+            .directory(rootProject.projectDir).redirectOutput(archive).redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        if (git.waitFor() != 0) throw GradleException("git archive main failed.")
+        val tar = ProcessBuilder("tar", "-xf", archive.absolutePath, "-C", out.absolutePath)
+            .redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        if (tar.waitFor() != 0) throw GradleException("Extracting main-run.tar failed.")
+        archive.delete()
     }
-    commandLine("cmd", "/c", "git archive main | tar -x -C \"${out.absolutePath}\"")
 }
 
 tasks.register<Exec>("runMain") {
@@ -50,6 +58,6 @@ tasks.register<Exec>("runMain") {
     description = "Builds and runs the code committed on main (exported to build/main-run)."
     dependsOn(exportMain)
     workingDir = layout.buildDirectory.dir("main-run").get().asFile
-    commandLine("cmd", "/c", "gradlew.bat", ":app:run", "--console=plain")
+    commandLine("./gradlew", ":app:run", "--console=plain")
     standardInput = System.`in`
 }

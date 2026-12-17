@@ -1,4 +1,6 @@
-# Releasing on GitHub
+# Releasing a plugin on GitHub
+
+This page describes third-party plugin releases only. For the Linux desktop application, see [Publishing a Linux release](../RELEASING-LINUX.md).
 
 A release is what users download and what the [automatic updater](Automatic-Updates) installs. The official
 plugins all release the same way; the steps below work for any plugin.

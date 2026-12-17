@@ -320,7 +320,7 @@ final class BlockSounds {
         while (true) {
             synchronized (voices) {
                 // No waiting when idle: the line keeps getting (silent) chunks so it never drains. A drained line
-                // can take a moment to restart on Windows, which is what made some clicks late.
+                // can take a moment to restart, which is what made some clicks late.
                 java.util.Arrays.fill(acc, 0);
                 for (var it = voices.iterator(); it.hasNext(); ) {
                     Voice v = it.next();

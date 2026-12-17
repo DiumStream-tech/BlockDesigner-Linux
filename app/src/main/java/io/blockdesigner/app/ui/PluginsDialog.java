@@ -480,7 +480,7 @@ final class PluginsDialog extends Dialog<Void> {
         try {
             plugins.uninstall(p);
         } catch (IOException e) {
-            // Windows keeps the jar locked until its class loader is gone; it is removed on the next start instead.
+            // If the class loader still holds the jar, ask the user to retry after restarting the app.
             alert("Couldn't delete the jar yet", e.getMessage() + "\nDelete it from the plugins folder after restarting.");
         }
         rebuild();

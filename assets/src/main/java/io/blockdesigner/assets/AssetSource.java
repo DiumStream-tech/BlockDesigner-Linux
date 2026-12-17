@@ -71,7 +71,7 @@ public interface AssetSource extends Closeable {
     }
 
     /**
-     * A jar or zip, read through a zip file system: unlike {@link ZipFile}, it doesn't lock the file on Windows, so a
+     * A jar or zip, read through a zip file system: it allows the source archive to be replaced after reading, so a
      * game's mods and packs can be deleted, renamed or updated while BlockDesigner shows their textures.
      */
     final class Zip implements AssetSource {

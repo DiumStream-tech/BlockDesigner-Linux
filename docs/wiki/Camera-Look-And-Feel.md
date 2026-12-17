@@ -15,7 +15,7 @@ Flying is covered on [Building like in Minecraft](Building-Like-In-Minecraft). T
 
 ## Themes
 
-Pick a theme in Settings: Claude, Blue, Green, Red, Orange or Zen. Each can be dark, light, or follow Windows. A theme colours every window and the 3D view's sky and grid.
+Pick a theme in Settings: Claude, Blue, Green, Red, Orange or Zen. Each can be dark, light, or follow the system. A theme colours every window and the 3D view's sky and grid.
 
 ## Viewport settings
 

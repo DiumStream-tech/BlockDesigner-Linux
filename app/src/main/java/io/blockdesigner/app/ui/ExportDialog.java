@@ -510,9 +510,8 @@ public final class ExportDialog extends Dialog<ExportDialog.Outcome> {
                 add(out, seen, i.name() + " (" + i.mcVersion() + ") · " + what + (Files.isDirectory(dir) ? "" : " (will be created)"), dir);
             }
         }
-        String appData = System.getenv("APPDATA");
-        if (appData != null && !(c instanceof PluginChoice)) {
-            Path mc = Path.of(appData, ".minecraft");
+        if (!(c instanceof PluginChoice)) {
+            Path mc = McInstallLocator.defaultMinecraftDir();
             if (Files.isDirectory(mc)) {
                 Path dir = c.kind() == FormatIcons.Kind.WORLDEDIT ? mc.resolve("config/worldedit/schematics") : mc.resolve("schematics");
                 add(out, seen, "Official launcher · " + (c.kind() == FormatIcons.Kind.WORLDEDIT ? "WorldEdit schematics" : "schematics"), dir);

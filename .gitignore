@@ -6,9 +6,8 @@ out/
 .kotlin/
 local.properties
 
-# Packaging output (portable build and installer) and locally downloaded build tools (WiX)
+# Linux packaging output
 dist/
-tools/
 
 # Python caches (packaging scripts)
 __pycache__/

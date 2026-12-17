@@ -46,7 +46,7 @@ public enum AppTheme {
 
     /** How dark / light is chosen. */
     public enum Mode {
-        DARK("Dark"), LIGHT("Light"), SYSTEM("Match Windows");
+        DARK("Dark"), LIGHT("Light"), SYSTEM("System");
 
         public final String label;
 
@@ -99,23 +99,35 @@ public enum AppTheme {
         return Mode.DARK;
     }
 
-    /** Whether the mode resolves to dark right now (SYSTEM reads Windows' app setting). */
+    /** Whether the mode resolves to dark right now (SYSTEM follows the desktop preference where detectable). */
     public static boolean isDark(Mode m) {
         return switch (m) {
             case DARK -> true;
             case LIGHT -> false;
-            case SYSTEM -> windowsPrefersDark();
+            case SYSTEM -> systemPrefersDark();
         };
     }
 
-    /** Windows' "Choose your app mode" (HKCU ...\Themes\Personalize\AppsUseLightTheme = 0 means dark). */
-    public static boolean windowsPrefersDark() {
+    /** Desktop dark preference: GTK_THEME or GNOME's color-scheme setting; defaults to dark if unknown. */
+    public static boolean systemPrefersDark() {
+        String gtkTheme = System.getenv("GTK_THEME");
+        if (gtkTheme != null && gtkTheme.toLowerCase(java.util.Locale.ROOT).contains("dark")) return true;
+        if (gtkTheme != null && gtkTheme.toLowerCase(java.util.Locale.ROOT).contains("light")) return false;
         try {
-            return com.sun.jna.platform.win32.Advapi32Util.registryGetIntValue(com.sun.jna.platform.win32.WinReg.HKEY_CURRENT_USER,
-                    "Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "AppsUseLightTheme") == 0;
-        } catch (Throwable t) {
-            return true;
+            Process p = new ProcessBuilder("gsettings", "get", "org.gnome.desktop.interface", "color-scheme")
+                    .redirectErrorStream(true).start();
+            if (p.waitFor(1, java.util.concurrent.TimeUnit.SECONDS)) {
+                String value = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                        .toLowerCase(java.util.Locale.ROOT);
+                if (value.contains("prefer-dark")) return true;
+                if (value.contains("prefer-light")) return false;
+            } else {
+                p.destroyForcibly();
+            }
+        } catch (Exception ignored) {
+            // gsettings is optional and is not present on every desktop environment.
         }
+        return true;
     }
 
     /** The greys for a mode; null for BLUE, which keeps Primer's own. */

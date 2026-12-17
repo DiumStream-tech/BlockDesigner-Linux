@@ -37,7 +37,7 @@ import java.util.List;
 
 /**
  * The Settings window: General (author, start screen, Minecraft assets, plugins, updates, where settings live),
- * Appearance (colour theme, dark / light / match Windows), Keybinds (the app's and plugins' tools and actions),
+ * Appearance (colour theme, dark / light / system), Keybinds (the app's and plugins' tools and actions),
  * Reference images (how new ones start out), and a page per plugin with settings. Changes apply immediately.
  */
 final class SettingsDialog extends Dialog<Void> {
@@ -273,7 +273,7 @@ final class SettingsDialog extends Dialog<Void> {
         rebuildThemeCards();
         page.getChildren().setAll(title("Appearance"),
                 section("Mode"), modeRow,
-                hint("Match Windows follows Settings > Personalisation > Colours > \"Choose your app mode\"."),
+                hint("System follows the desktop appearance preference where the desktop environment exposes it."),
                 section("Theme"), themeCards,
                 hint("The theme colours the whole app: panels, menus, dialogs, the accent of buttons and outlines, and the sky and grid of the 3D view."));
     }

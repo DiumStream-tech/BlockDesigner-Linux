@@ -8,8 +8,7 @@ unless it says otherwise.
 
 `<settings folder>\plugins`, where the settings folder is (`Settings.dir()`):
 
-- installed BlockDesigner: `%APPDATA%\BlockDesigner`, so plugins are in `%APPDATA%\BlockDesigner\plugins`;
-- portable build: `data\plugins` next to `BlockDesigner.exe` (it starts with `-Dblockdesigner.dataDir` pointing at `data`);
+- Linux app image: `$XDG_CONFIG_HOME/BlockDesigner/plugins`, or `~/.config/BlockDesigner/plugins` when `XDG_CONFIG_HOME` is not set;
 - anything else started with `-Dblockdesigner.dataDir=<dir>`: `<dir>\plugins`.
 
 The folder is created if it doesn't exist. **Plugins › Manage plugins… › Open folder** opens it.
@@ -74,7 +73,7 @@ is logged, and everything it registered before the failure is removed again.
   copies the new jar into the folder and enables it (even if the old one was off; the automatic updater keeps it off
   instead). "Installed, but it failed to start" shows the error.
 - **Uninstall**: unloads the plugin and deletes its jar. Its [data folder](Storing-Data-And-Settings) and saved
-  options are **not** deleted. PLUGINS.md notes that if Windows still has the jar locked, it can be deleted after a
+  options are **not** deleted. PLUGINS.md notes that if the jar is still held by the running process, it can be deleted after a
   restart.
 - **App shutdown**: every plugin is unloaded (so `disable()` runs).
 

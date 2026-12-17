@@ -6,7 +6,7 @@ uses; copying one of them (the BlockCompanion Plugin, formerly Resource Tracker,
 
 ## What you need
 
-- **Windows** (BlockDesigner is Windows only) and **JDK 26**. The official builds use Temurin 26; the API jars are
+- **Linux** and **JDK 26**. The official builds use Temurin 26; the API jars are
   Java 25 class files (`options.release = 25`), so the compiler must be JDK 25 or newer and your `release` 25 or
   lower. The Gradle toolchain in the template asks for 26.
 - The two **BlockDesigner API jars** for the version you target:
@@ -24,9 +24,9 @@ uses; copying one of them (the BlockCompanion Plugin, formerly Resource Tracker,
 BlockDesigner-<Name>/
   build.gradle.kts            version, compileOnly API jars, the @VERSION@ filter
   settings.gradle.kts         rootProject.name = "<plugin id>"
-  gradle.properties           org.gradle.java.home = your JDK 26
+  gradle.properties           (optional Gradle settings; do not commit a machine-specific JDK path)
   gradle/libs.versions.toml   junit, assertj, jackson, javafx versions
-  gradlew, gradlew.bat, gradle/wrapper/
+  gradlew, gradle/wrapper/
   libs/                       blockdesigner-plugin-api-<v>.jar, blockdesigner-core-<v>.jar
   src/main/java/...           the plugin
   src/main/resources/blockdesigner-plugin.json
@@ -102,8 +102,7 @@ Why it looks like this:
   can't drift apart. That matters for [automatic updates](Automatic-Updates).
 - **`rootProject.name` = the plugin id** in `settings.gradle.kts`, so the jar is `<id>-<version>.jar`, the name the
   updater looks for first.
-- **`gradle.properties`** points `org.gradle.java.home` at a JDK 26. The official repos commit the maintainer's own
-  path (`C:/Users/…/.jdks/temurin-26.0.2.1`); change it to yours or remove it if Gradle finds a JDK 26 by itself.
+- **`gradle.properties`** does not pin a machine-specific JDK path. Make sure a JDK 26 is available to Gradle through `JAVA_HOME` or your Java toolchain configuration.
 
 ## The entry point
 

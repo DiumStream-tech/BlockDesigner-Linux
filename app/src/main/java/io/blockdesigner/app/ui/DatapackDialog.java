@@ -937,8 +937,8 @@ public final class DatapackDialog extends Dialog<ButtonType> {
     private static List<Target> worlds(McInstallLocator.Result scan) {
         List<Target> out = new ArrayList<>();
         List<Path> gameDirs = new ArrayList<>();
-        String appData = System.getenv("APPDATA");
-        if (appData != null) gameDirs.add(Path.of(appData, ".minecraft"));
+        Path officialMinecraft = McInstallLocator.defaultMinecraftDir();
+        if (Files.isDirectory(officialMinecraft)) gameDirs.add(officialMinecraft);
         if (scan != null) scan.instances().forEach(i -> gameDirs.add(i.gameDir()));
         for (Path gd : gameDirs) {
             Path saves = gd.resolve("saves");
