@@ -1,36 +1,124 @@
-name: Linux build
+
+name: Linux Release
 
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: linux-release
+  cancel-in-progress: false
 
 jobs:
   linux:
+    name: Test, build and publish Linux release
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Linux desktop dependencies
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Linux dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-3-0 libgl1 libgl1-mesa-dri libasound2t64 libxtst6 libxrender1 libxext6 libxi6 dpkg-dev fakeroot
-      - uses: actions/setup-java@v4
+
+      - name: Set up Java 26
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '26'
-      - name: Make Gradle wrapper executable
+          cache: gradle
+
+      - name: Make Gradle executable
         run: chmod +x ./gradlew
+
       - name: Run tests
-        run: ./gradlew test
-      - name: Build Linux portable archive
-        run: ./gradlew :app:linuxPortable
+        run: ./gradlew test --no-daemon
+
+      - name: Build Linux portable
+        run: ./gradlew :app:linuxPortable --no-daemon
+
       - name: Build Debian package
-        run: ./gradlew :app:linuxDeb
-      - name: Upload Linux packages
-        uses: actions/upload-artifact@v4
-        with:
-          name: BlockDesigner-linux
-          path: |
-            dist/*.tar.gz
-            dist/*.deb
+        run: ./gradlew :app:linuxDeb --no-daemon
+
+      - name: Calculate next version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --force --tags
+
+          latest="$(git tag --list |
+            grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' |
+            sort -V | tail -n 1 || true)"
+
+          if [[ -z "$latest" ]]; then
+            next="1.0.0"
+          else
+            IFS='.' read -r major minor patch <<< "$latest"
+            next="$major.$minor.$((patch + 1))"
+          fi
+
+          while git rev-parse --quiet --verify "refs/tags/$next" >/dev/null; do
+            IFS='.' read -r major minor patch <<< "$next"
+            next="$major.$minor.$((patch + 1))"
+          done
+
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+          echo "Next release: $next"
+
+      - name: Prepare release files
+        env:
+          VERSION: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p release
+
+          portable=$(find dist -maxdepth 1 -name '*linux-x64.tar.gz' -print -quit)
+          deb=$(find dist -maxdepth 1 -name '*.deb' -print -quit)
+
+          test -n "$portable" || {
+            echo "Linux archive not found"
+            exit 1
+          }
+
+          test -n "$deb" || {
+            echo "Debian package not found"
+            exit 1
+          }
+
+          cp "$portable" "release/BlockDesigner-$VERSION-linux-x64.tar.gz"
+          cp "$deb" "release/BlockDesigner-$VERSION-linux-x64.deb"
+
+          cd release
+          sha256sum *.tar.gz *.deb > SHA256SUMS
+
+      - name: Create version tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" -m "BlockDesigner Linux $TAG"
+          git push origin "$TAG"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            "release/BlockDesigner-$TAG-linux-x64.tar.gz" \
+            "release/BlockDesigner-$TAG-linux-x64.deb" \
+            "release/SHA256SUMS" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "BlockDesigner Linux $TAG" \
+            --generate-notes
