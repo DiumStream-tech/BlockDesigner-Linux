@@ -1,4 +1,3 @@
-
 name: Linux Release
 
 on:
@@ -14,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  linux:
+  release:
     name: Test, build and publish Linux release
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -37,19 +36,13 @@ jobs:
           java-version: '26'
           cache: gradle
 
-      - name: Make Gradle executable
+      - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Run tests
         run: ./gradlew test --no-daemon
 
-      - name: Build Linux portable
-        run: ./gradlew :app:linuxPortable --no-daemon
-
-      - name: Build Debian package
-        run: ./gradlew :app:linuxDeb --no-daemon
-
-      - name: Calculate next version
+      - name: Calculate next release version
         id: version
         shell: bash
         run: |
@@ -58,53 +51,73 @@ jobs:
 
           latest="$(git tag --list |
             grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' |
-            sort -V | tail -n 1 || true)"
+            sort -V |
+            tail -n 1 || true)"
 
           if [[ -z "$latest" ]]; then
             next="1.0.0"
           else
             IFS='.' read -r major minor patch <<< "$latest"
-            next="$major.$minor.$((patch + 1))"
+            next="${major}.${minor}.$((patch + 1))"
           fi
 
           while git rev-parse --quiet --verify "refs/tags/$next" >/dev/null; do
             IFS='.' read -r major minor patch <<< "$next"
-            next="$major.$minor.$((patch + 1))"
+            next="${major}.${minor}.$((patch + 1))"
           done
 
-          echo "tag=$next" >> "$GITHUB_OUTPUT"
-          echo "Next release: $next"
+          project_version="$(grep -m1 'version = "' build.gradle.kts | sed -E 's/.*version = "([^"]+)".*/\1/')"
+          if [[ "$project_version" != "$next" ]]; then
+            echo "Project version is $project_version but next tag is $next." >&2
+            echo "Update the root build.gradle.kts version before publishing." >&2
+            exit 1
+          fi
 
-      - name: Prepare release files
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+          echo "Publishing version: $next"
+
+      - name: Build Linux portable archive
+        run: ./gradlew :app:linuxPortable --no-daemon
+
+      - name: Build Debian package
+        run: ./gradlew :app:linuxDeb --no-daemon
+
+      - name: Prepare release assets
         env:
           VERSION: ${{ steps.version.outputs.tag }}
+        shell: bash
         run: |
           set -euo pipefail
           mkdir -p release
 
-          portable=$(find dist -maxdepth 1 -name '*linux-x64.tar.gz' -print -quit)
-          deb=$(find dist -maxdepth 1 -name '*.deb' -print -quit)
+          portable="dist/BlockDesigner-${VERSION}-linux-x64.tar.gz"
+          deb="$(find dist -maxdepth 1 -type f -name '*.deb' -print -quit)"
 
-          test -n "$portable" || {
-            echo "Linux archive not found"
+          if [[ ! -f "$portable" ]]; then
+            echo "Expected portable archive not found: $portable" >&2
+            find dist -maxdepth 2 -type f -print || true
             exit 1
-          }
+          fi
 
-          test -n "$deb" || {
-            echo "Debian package not found"
+          if [[ -z "$deb" ]]; then
+            echo "Debian package not found in dist/." >&2
+            find dist -maxdepth 2 -type f -print || true
             exit 1
-          }
+          fi
 
-          cp "$portable" "release/BlockDesigner-$VERSION-linux-x64.tar.gz"
-          cp "$deb" "release/BlockDesigner-$VERSION-linux-x64.deb"
+          cp "$portable" "release/BlockDesigner-${VERSION}-linux-x64.tar.gz"
+          cp "$deb" "release/BlockDesigner-${VERSION}-linux-x64.deb"
+          (
+            cd release
+            sha256sum "BlockDesigner-${VERSION}-linux-x64.tar.gz" \
+              "BlockDesigner-${VERSION}-linux-x64.deb" > SHA256SUMS
+          )
 
-          cd release
-          sha256sum *.tar.gz *.deb > SHA256SUMS
-
-      - name: Create version tag
+      - name: Create and push version tag
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag -a "$TAG" -m "BlockDesigner Linux $TAG"
@@ -115,6 +128,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
+          set -euo pipefail
           gh release create "$TAG" \
             "release/BlockDesigner-$TAG-linux-x64.tar.gz" \
             "release/BlockDesigner-$TAG-linux-x64.deb" \

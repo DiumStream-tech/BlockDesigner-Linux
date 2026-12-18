@@ -46,6 +46,8 @@ application {
         "--enable-native-access=javafx.graphics,ALL-UNNAMED",
         "--sun-misc-unsafe-memory-access=allow",
         "-Dprism.forceGPU=true",
+        // Avoid posix_spawn permission failures when launching system helpers (for example tar) on some Linux setups.
+        "-Djdk.lang.Process.launchMechanism=FORK",
     )
 }
 
@@ -69,7 +71,13 @@ val linuxArch = System.getProperty("os.arch").lowercase().let {
 
 fun linuxJpackageArgs(type: String, destination: String): List<String> {
     val lib = layout.buildDirectory.dir("install/app/lib").get().asFile.absolutePath
-    val opts = listOf("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow", "-Dprism.forceGPU=true")
+    val opts = listOf(
+        "--enable-native-access=ALL-UNNAMED",
+        "--sun-misc-unsafe-memory-access=allow",
+        "-Dprism.forceGPU=true",
+        // Use fork/exec instead of posix_spawn for ProcessBuilder helpers on affected Linux systems.
+        "-Djdk.lang.Process.launchMechanism=FORK",
+    )
     return listOf(
         jpackage.get(), "--type", type, "--dest", destination,
         "--name", "BlockDesigner", "--app-version", packageVersion, "--vendor", "DiumStream Linux Fork",

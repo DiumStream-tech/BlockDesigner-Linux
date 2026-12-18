@@ -1,4 +1,12 @@
-# BlockDesigner Linux Fork — Initial port
+# BlockDesigner Linux Fork — Release notes
+
+## 1.0.1 — Auto-updater patch
+
+- Fix Linux process launching for updater helper commands by using the JVM `FORK` process launch mechanism.
+- Keep the portable app image and user settings in place during the update.
+- Reject invalid update archives that do not contain the Linux application launcher.
+
+## 1.0.0 — Initial Linux release
 
 ## Linux port status
 

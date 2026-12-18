@@ -2,7 +2,7 @@ subprojects {
     apply(plugin = "java-library")
 
     group = "io.blockdesigner"
-    version = "0.4.28"
+    version = "1.0.1"
 
     repositories {
         mavenCentral()
